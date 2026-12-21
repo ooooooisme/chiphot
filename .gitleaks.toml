@@ -1,0 +1,36 @@
+title = "repo gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "markdown-plaintext-secret-assignment"
+description = "Plaintext password / API key / token / private key assignment in Markdown"
+regex = '''(?i)(password|passwd|api[_-]?key|secret[_-]?key|access[_-]?token|private[_-]?key)["']?\s*[:=]\s*["']?([^\s"'`]{12,})'''
+secretGroup = 2
+path = '''(?i)\.(md|markdown)$'''
+keywords = [
+  "password", "passwd", "api_key", "api-key", "apikey",
+  "secret_key", "secret-key", "secretkey",
+  "access_token", "access-token", "accesstoken",
+  "private_key", "private-key", "privatekey"
+]
+
+[[allowlists]]
+description = "Minimal placeholder and redacted sample allowlist"
+condition = "OR"
+paths = [
+  '''^\.gitleaks\.toml$''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''(^|/)yarn\.lock$''',
+  '''(^|/)\.env\.example$'''
+]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(example|sample|dummy|placeholder|changeme|replace[_-]me|redacted)$''',
+  '''(?i)^(your|example|sample|dummy|placeholder)[_-][a-z0-9_-]{2,32}$''',
+  '''^\*{4,}$''',
+  '''^(?i)x{6,}$''',
+  '''^<[^>]{2,40}>$'''
+]
